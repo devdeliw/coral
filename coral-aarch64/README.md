@@ -22,8 +22,8 @@ with pointers and `unsafe` simd.
 
 While it is faster and more comparable with `OpenBLAS` and [faer](https://faer.veganb.tw), it is not 
 that far off from the *fully*-`safe` and `portable-simd` [coral](https://docs.rs/coral-blas/latest/coral/) 
-implementation. For these reasons, unless you currently need double precision or complex routines, or 
-need an extra 10GFLOP/s on `SGEMM`, I highly suggest using the safe implementation.
+implementation. For these reasons, unless you currently need double precision or complex routines, 
+I highly suggest using the safe implementation.
 
 If you really need speed, on AArch64, and do not mind very `unsafe` code, only then I suggest using 
 [coral-aarch64](https://crates.io/crates/coral-aarch64/). 
