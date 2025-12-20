@@ -242,7 +242,7 @@ dependencies = [
  "blis-src",
  "cblas-sys",
  "coral-aarch64 0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
- "coral-blas 0.3.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "coral-blas",
  "criterion",
  "faer",
  "rand",
@@ -258,12 +258,6 @@ dependencies = [
  "faer",
  "rand",
 ]
-
-[[package]]
-name = "coral-blas"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "023df497726025623e78d588d3d3caad6825518379aa912a51848da563917e11"
 
 [[package]]
 name = "core-foundation"

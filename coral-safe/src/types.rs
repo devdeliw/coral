@@ -24,12 +24,29 @@ pub enum CoralDiagonal {
     NonUnit, 
 }
 
+/// * [CoralSide::Left] for left triangular matrix solves 
+/// * [CoralSide::Right] for right triangular matrix solves 
+#[derive(Debug, Copy, Clone)]
+pub enum CoralSide { 
+    Left, 
+    Right, 
+}
+
 
 impl CoralDiagonal { 
     pub fn is_unit ( &self ) -> bool { 
         match self { 
             CoralDiagonal::Unit    => true, 
             CoralDiagonal::NonUnit => false, 
+        }
+    }
+}
+
+impl CoralTranspose { 
+    pub fn is_transpose ( &self ) -> bool { 
+        match self { 
+            CoralTranspose::Trans   => true, 
+            CoralTranspose::NoTrans => false , 
         }
     }
 }

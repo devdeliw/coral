@@ -64,7 +64,7 @@ pub unsafe fn ptr_to_mat_ref<'a, I: BlasIdx> (
     if m_u == 0 || n_u == 0 { 
         let abuf: &'a [f32] = slice::from_raw_parts(a, 0); 
 
-        // with 0 logical elements, defaults to incx = 1 
+        // with 0 logical elements, defaults to lda = 1 
         return MatrixRef::new(abuf, 0, 0, 1, 0)
             .expect("MatrixRef::new failed for m = 0 or n = 0"); 
     }
@@ -90,7 +90,7 @@ pub unsafe fn ptr_to_mat_mut<'a, I: BlasIdx> (
     if m_u == 0 || n_u == 0 { 
         let abuf: &'a mut [f32] = slice::from_raw_parts_mut(a, 0); 
 
-        // with 0 logical elements, defaults to incx = 1 
+        // with 0 logical elements, defaults to lda = 1 
         return MatrixMut::new(abuf, 0, 0, 1, 0)
             .expect("MatrixMut::new failed for m = 0 or n = 0"); 
     }

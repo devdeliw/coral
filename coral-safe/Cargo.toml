@@ -27,7 +27,10 @@ bench = false
 blas-src = { version = "0.12", optional = true, default-features = false }
 
 [features]
-default    = []
+default    = ["lp64"] 
+lp64  = [] 
+ilp64 = [] 
+
 accelerate = ["blas-src/accelerate"]
 openblas   = ["blas-src/openblas"]
 

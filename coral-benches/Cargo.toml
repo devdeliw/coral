@@ -13,8 +13,8 @@ bench = false
 [dependencies]
 blas-src = { version = "0.12", optional = true, default-features = false }
 blis-src = { version = "0.2.2", optional = true, default-features = false }
-criterion    = "0.5"
-coral-blas = "0.3.2"
+criterion  = "0.5"
+coral-blas = { version = "0.3.2", path = "../coral-safe/" }
 coral-aarch64 = "0.1.1"
 cblas-sys = "0.1"
 faer = "0.19"
@@ -106,9 +106,13 @@ harness = false
 name    = "level2_ssyr2"
 harness = false
 
-# [[bench]]
-# name    = "level3_sgemm"
-# harness = false
+[[bench]]
+name    = "level3_sgemm"
+harness = false
+
+[[bench]] 
+name    = "level3_strmm" 
+harness = false 
 
 # [[bench]]
 # name    = "level1_sasum_sweep"
