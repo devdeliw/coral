@@ -1,14 +1,13 @@
+// lun.rs
 use std::cmp::min;
 use crate::level3::{
     sgemm::{MC, NC, KC},
     macrokernel::macrokernel,
     packers::{pack_a_block, pack_b_block, a_buf_len, b_buf_len},
 };
-use super::build::build_upper_diag_block; 
 use crate::types::CoralDiagonal;
+use super::left_build::build_upper_diag_block;
 
-
-// Left, Upper, NoTranspose TRMM kernel 
 pub(crate) fn strmm_lun(
     m: usize,
     n: usize,
@@ -30,7 +29,7 @@ pub(crate) fn strmm_lun(
 
     if alpha == 0.0 {
         for j in 0..n {
-            let col = &mut b[j * ldb .. j * ldb + m];
+            let col = &mut b[j * ldb..j * ldb + m];
             col.fill(0.0);
         }
         return;
@@ -48,7 +47,15 @@ pub(crate) fn strmm_lun(
         let i1 = i0 + mc;
 
         let a_diag_offs = i0 + i0 * lda;
-        build_upper_diag_block(mc, a, lda, a_diag_offs, diag, &mut a_diag_dense, ld_diag);
+        build_upper_diag_block(
+            mc,
+            a,
+            lda,
+            a_diag_offs,
+            diag,
+            &mut a_diag_dense,
+            ld_diag,
+        );
         pack_a_block(mc, mc, &a_diag_dense, ld_diag, 0, &mut a_buf);
 
         let mut j0 = 0;
@@ -60,7 +67,17 @@ pub(crate) fn strmm_lun(
             pack_b_block(mc, nc, b_ro, ldb, b_panel_offs, &mut b_buf);
 
             let c_block = &mut b[b_panel_offs..];
-            macrokernel(mc, nc, mc, alpha, 0.0, &a_buf, &b_buf, c_block, ldb);
+            macrokernel(
+                mc,
+                nc,
+                mc,
+                alpha,
+                0.0,
+                &a_buf,
+                &b_buf,
+                c_block,
+                ldb,
+            );
 
             j0 += nc;
         }
@@ -83,7 +100,17 @@ pub(crate) fn strmm_lun(
 
                     let c_offs = i0 + j0 * ldb;
                     let c_block = &mut b[c_offs..];
-                    macrokernel(mc, nc, kcblk, alpha, 1.0, &a_buf, &b_buf, c_block, ldb);
+                    macrokernel(
+                        mc,
+                        nc,
+                        kcblk,
+                        alpha,
+                        1.0,
+                        &a_buf,
+                        &b_buf,
+                        c_block,
+                        ldb,
+                    );
 
                     l0 += kcblk;
                 }

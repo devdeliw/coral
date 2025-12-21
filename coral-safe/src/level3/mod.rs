@@ -12,5 +12,3 @@ pub use sgemm::sgemm;
 
 pub mod strmm; 
 pub use strmm::_strmm::strmm; 
-
-
