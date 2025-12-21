@@ -91,8 +91,6 @@ fn cblas_strmm_ref (
 }
 
 
-/// Not using [super::common::make_triangular_mat] as its for 
-/// making well-conditioned matrices for solves 
 #[inline(always)]
 fn make_triangular (
     a: &mut [f32],

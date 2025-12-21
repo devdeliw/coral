@@ -2,7 +2,13 @@ use std::cmp::min;
 use crate::level3::{
     sgemm::{MC, NC, KC},
     macrokernel::macrokernel,
-    packers::{pack_a_block, pack_b_block, a_buf_len, b_buf_len, NR},
+    packers::{
+        pack_a_block,
+        pack_b_block,
+        a_buf_len,
+        b_buf_len, 
+        NR
+    },
 };
 use crate::types::CoralDiagonal;
 use super::right_build::pack_b_block_diag_lower;
