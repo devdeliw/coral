@@ -27,4 +27,4 @@ Only single-precision routines are implemented, and it needs nightly. While it d
 cache-blocking constants were tuned on my apple silicon aarch64 machine. If anyone wants to benchmark 
 and derive blocking constants for other architectures, please do. 
 
-Here are some [benchmarks](https://dev-undergrad.dev/posts/benchmarks/). 
+Here are some [benchmarks](https://dev-undergrad.dev/blas/benchmarks.pdf). 

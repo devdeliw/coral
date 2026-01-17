@@ -24,7 +24,7 @@ The first is a nightly, *fully* `safe`, and
 `portable-simd` version with a more idiomatic API. It has an an `unsafe` legacy wrapper if needed too.
 The second is a very `unsafe`, but *slightly* faster BLAS for AArch64 only. In most cases, `coral` should be used.
 
-Here are some [benchmarks](https://dev-undergrad.dev/posts/benchmarks/). 
+Here are some [benchmarks](https://dev-undergrad.dev/blas/benchmarks.pdf). 
 
 ### Contributing 
 
