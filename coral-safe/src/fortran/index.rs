@@ -16,7 +16,6 @@ impl BlasIdx for i64 {
     #[inline] 
     fn to_usize(self) -> usize { 
         assert!(self >= 0, "must be non-negative. coral works with positive strides only."); 
-        assert!(self <= usize::MAX as i64, "value does not fit in usize"); 
-        self as usize 
+        usize::try_from(self).expect("value does not fit in usize") 
     }
 }

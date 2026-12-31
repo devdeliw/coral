@@ -14,6 +14,14 @@ use std::simd::num::SimdFloat;
 use crate::types::VectorRef; 
 
 
+/// Euclidean norm in double precision, where the square of an [f32] 
+/// neither overflows nor underflows. 
+#[cold]
+fn norm_f64<'a> (xs: impl Iterator<Item = &'a f32>) -> f32 { 
+    xs.map(|&v| f64::from(v) * f64::from(v)).sum::<f64>().sqrt() as f32
+}
+
+
 /// Computes the Euclidean norm of a single precision [VectorRef]
 ///
 /// Arguments: 
@@ -32,6 +40,11 @@ pub fn snrm2 (
          return 0.0; 
     }
 
+    // otherwise the sum overflowed, or squares lost precision to underflow 
+    let accurate = |sum: f32| { 
+        sum.is_finite() && sum >= n as f32 * f32::MIN_POSITIVE 
+    }; 
+
     let mut sum: f32 = 0.0; 
     if let Some(xs) = x.contiguous_slice() { 
         const LANES: usize = 32; 
@@ -48,15 +61,16 @@ pub fn snrm2 (
             sum += t * t;
         }
 
-        return sum.sqrt(); 
+        return if accurate(sum) { sum.sqrt() } else { norm_f64(xs.iter()) }; 
     }
 
     let ix = x.offset(); 
     let xs = x.as_slice(); 
 
-    for &v in xs[ix..].iter().step_by(incx).take(n) { 
+    let xs_it = xs[ix..].iter().step_by(incx).take(n); 
+    for &v in xs_it.clone() { 
         sum += v * v; 
     }
 
-    sum.sqrt()
+    if accurate(sum) { sum.sqrt() } else { norm_f64(xs_it) }
 }

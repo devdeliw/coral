@@ -143,16 +143,16 @@ fn upper (
     }
 
     let incy = y.stride();
+    let yoff = y.offset();
     if alpha == 0.0 {
-        for yval in y.as_slice_mut().iter_mut().step_by(incy).take(n) { 
-            *yval *= beta; 
+        for yval in y.as_slice_mut()[yoff..].iter_mut().step_by(incy).take(n) { 
+            *yval = if beta == 0.0 { 0.0 } else { *yval * beta }; 
         }
         return;
     }
 
     let incx = x.stride();
     let xoff = x.offset();
-    let yoff = y.offset();
 
     // pack and scale into contiguous buffers
     let xdata = &x.as_slice()[xoff..];
@@ -213,16 +213,16 @@ fn lower (
     }
 
     let incy = y.stride(); 
+    let yoff = y.offset();
     if alpha == 0.0 {
-        for yval in y.as_slice_mut().iter_mut().step_by(incy).take(n) { 
-            *yval *= beta; 
+        for yval in y.as_slice_mut()[yoff..].iter_mut().step_by(incy).take(n) { 
+            *yval = if beta == 0.0 { 0.0 } else { *yval * beta }; 
         }
         return;
     }
 
     let incx = x.stride();
     let xoff = x.offset();
-    let yoff = y.offset();
 
     // pack and scale into contiguous buffers 
     let xdata = &x.as_slice()[xoff..];

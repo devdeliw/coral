@@ -38,3 +38,21 @@ fn matches() -> CoralResult {
 
     Ok(())
 }
+
+/// `r` is finite, but `|a| + |b|` is not
+#[test]
+fn large_values() -> CoralResult {
+    let mut a = 1.25e38;
+    let mut b = -3e38;
+    let mut c = 0.0;
+    let mut s = 0.0;
+
+    srotg(&mut a, &mut b, &mut c, &mut s);
+
+    // 5, 12, 13 triangle, and z = 1 / c
+    assert_close(&[a / 1e38], &[-3.25], RTOL, ATOL);
+    assert_close(&[c, s], &[-5.0 / 13.0, 12.0 / 13.0], RTOL, ATOL);
+    assert_close(&[b], &[-13.0 / 5.0], RTOL, ATOL);
+
+    Ok(())
+}

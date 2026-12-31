@@ -173,16 +173,19 @@ pub fn sdotf (
         return; 
     }
 
+    let aoff = a.offset(); 
+
     // fast path 
     if let (Some(xs), Some(ys)) = (x.contiguous_slice(), y.contiguous_slice_mut()) { 
-        sdotf_contiguous(n_rows, n_cols, xs, a.as_slice(), lda, ys); 
+        sdotf_contiguous(n_rows, n_cols, xs, &a.as_slice()[aoff..], lda, ys); 
         return; 
     }
 
     // slow path 
     let incx = x.stride(); 
     let incy = y.stride(); 
-    let aoff = a.offset(); 
+    let xoff = x.offset(); 
+    let yoff = y.offset(); 
     let xs = x.as_slice(); 
     let ys = y.as_slice_mut(); 
 
@@ -193,11 +196,11 @@ pub fn sdotf (
 
         let avec = VectorRef::new(col, n_rows, 1, 0)
             .expect("a view failed"); 
-        let xvec = VectorRef::new(xs, n_rows, incx, 0)
+        let xvec = VectorRef::new(xs, n_rows, incx, xoff)
             .expect("x view failed"); 
 
         let sum = sdot(avec, xvec);
 
-        ys[col_idx * incy] += sum; 
+        ys[yoff + col_idx * incy] += sum; 
     }
 }

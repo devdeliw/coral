@@ -104,8 +104,8 @@ pub fn ssyr (
     // fast path
     if incx == 1 { 
         match uplo { 
-            CoralTriangular::Upper => upper(alpha, lda, aslice, &xs[xoff..]), 
-            CoralTriangular::Lower => lower(alpha, lda, aslice, &xs[xoff..]), 
+            CoralTriangular::Upper => upper(alpha, lda, aslice, &xs[xoff..xoff + n]), 
+            CoralTriangular::Lower => lower(alpha, lda, aslice, &xs[xoff..xoff + n]), 
         }
 
         return; 
@@ -128,7 +128,7 @@ pub fn ssyr (
                         let xi    = xs[xi_idx];
 
                         // A[i, j] = A[i,j] + aj * x[i]
-                        aslice[aoff + a_idx] = xi.mul_add(aj, aslice[aoff + a_idx]);
+                        aslice[a_idx] = xi.mul_add(aj, aslice[a_idx]);
                         xi_idx += incx;
                     }
                 }

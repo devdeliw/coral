@@ -195,3 +195,11 @@ fn rectangular_all_ops() -> CoralResult {
     Ok(())
 }
 
+#[test]
+fn empty_all_ops() -> CoralResult {
+    for (m, n, k) in [(0, 7, 4), (5, 0, 4), (5, 7, 0)] {
+        run_all_ops(m, n, k, 8, 8, 8, 8, 8)?;
+    }
+
+    Ok(())
+}

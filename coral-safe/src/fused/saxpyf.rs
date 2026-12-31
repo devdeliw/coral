@@ -99,6 +99,7 @@ fn saxpyf_contiguous(
             while col < n_cols { 
                 let alpha = x[col]; 
                 if alpha == 0.0 { 
+                    col += 1; 
                     continue; 
                 }
 
@@ -173,26 +174,29 @@ pub fn saxpyf (
         return;
     }
 
+    let aoff = a.offset(); 
+
     // fast path 
     if let (Some(xs), Some(ys)) = (x.contiguous_slice(), y.contiguous_slice_mut()) { 
-        saxpyf_contiguous(n_rows, n_cols, xs, a.as_slice(), lda, ys); 
+        saxpyf_contiguous(n_rows, n_cols, xs, &a.as_slice()[aoff..], lda, ys); 
         return; 
     }
 
     // slow path 
     let incx = x.stride(); 
     let incy = y.stride(); 
-    let aoff = a.offset(); 
+    let xoff = x.offset(); 
+    let yoff = y.offset(); 
 
     for col_idx in 0..n_cols {
-        let alpha = x.as_slice()[col_idx * incx];
+        let alpha = x.as_slice()[xoff + col_idx * incx];
         if alpha != 0.0 {
             let col_start = aoff + col_idx * lda;
             let col = &a.as_slice()[col_start .. col_start + n_rows];
 
             let avec = VectorRef::new(col, n_rows, 1, 0)
                 .expect("a view faied"); 
-            let yvec = VectorMut::new(y.as_slice_mut(), n_rows, incy, 0)
+            let yvec = VectorMut::new(y.as_slice_mut(), n_rows, incy, yoff)
                 .expect("y view failed"); 
 
             saxpy(alpha, avec, yvec);

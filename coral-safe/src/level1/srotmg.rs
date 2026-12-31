@@ -118,7 +118,7 @@ pub fn srotmg (
                     sh11  = 1.0;
                     sh22  = 1.0;
                     sflag = -1.0;
-                } else {
+                } else if sflag == 1.0 {
                     sh21  = -1.0;
                     sh12  = 1.0;
                     sflag = -1.0;
@@ -144,7 +144,7 @@ pub fn srotmg (
                     sh11  = 1.0;
                     sh22  = 1.0;
                     sflag = -1.0;
-                } else {
+                } else if sflag == 1.0 {
                     sh21  = -1.0;
                     sh12  = 1.0;
                     sflag = -1.0;

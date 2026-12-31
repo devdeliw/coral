@@ -46,10 +46,9 @@ pub fn srotg (
     } else { 
         *b 
     } ;
-    let scale = a_abs + b_abs;  
 
     // quick return
-    if scale == 0.0 { 
+    if a_abs == 0.0 && b_abs == 0.0 { 
         *c = 1.0; 
         *s = 0.0; 
         *a = 0.0; 
@@ -57,12 +56,8 @@ pub fn srotg (
         return;
     }
 
-    let r = { 
-        let p1 = *a / scale;
-        let p2 = *b / scale;
-
-        p.signum() * scale * p1.hypot(p2) 
-    };
+    // does not overflow unless r does 
+    let r = p.signum() * a.hypot(*b); 
 
     *c = *a / r; 
     *s = *b / r; 

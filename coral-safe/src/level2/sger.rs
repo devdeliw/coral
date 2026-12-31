@@ -71,13 +71,12 @@ fn sger_contiguous (
                         // full logical matrix  
                         let start = col0 * lda; 
                         let (_, right) = a.split_at_mut(start); 
-                        let (cols_block, _) = right.split_at_mut(lda * NR);
 
                         // 4 cols from A
-                        let (col0_full, rem) = cols_block.split_at_mut(lda); 
+                        // the last one may be shorter than lda 
+                        let (col0_full, rem) = right.split_at_mut(lda); 
                         let (col1_full, rem) = rem.split_at_mut(lda); 
-                        let (col2_full, rem) = rem.split_at_mut(lda); 
-                        let (col3_full, _)   = rem.split_at_mut(lda);
+                        let (col2_full, col3_full) = rem.split_at_mut(lda); 
 
                         // mr panels 
                         let col0_panel = &mut col0_full[row .. row + mr]; 
@@ -150,10 +149,7 @@ fn sger_contiguous (
                         let alpha_j = alpha * yj;
 
                         let start = colj * lda;
-                        let (_left, right) = a.split_at_mut(start);
-                        let (col_full, _rest) = right.split_at_mut(lda);
-
-                        let col_panel = &mut col_full[row .. row + mr];
+                        let col_panel = &mut a[start + row .. start + row + mr];
                         let (col_chunks, _) = col_panel.as_chunks_mut::<LANES>();
 
                         let alphav = Simd::<f32, LANES>::splat(alpha_j);
@@ -250,22 +246,24 @@ pub fn sger(
     // slow path 
     let incx = x.stride();
     let incy = y.stride();
+    let xoff = x.offset();
+    let yoff = y.offset();
     let xs = x.as_slice();
     let ys = y.as_slice();
 
     for j in 0..n_cols {
-        let yj = ys[j * incy];
+        let yj = ys[yoff + j * incy];
         if yj == 0.0 {
             continue;
         }
 
         let alpha_j = alpha * yj;
 
-        let col_start = aoff + j * lda;
+        let col_start = j * lda;
         let col = &mut adata[col_start .. col_start + n_rows];
 
         // A[:, j] += alpha_j * x
-        let xview = VectorRef::new(xs, n_rows, incx, 0)
+        let xview = VectorRef::new(xs, n_rows, incx, xoff)
             .expect("x view failed");
         let acol = VectorMut::new(col, n_rows, 1, 0)
             .expect("A column view failed");
