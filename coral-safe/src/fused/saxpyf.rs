@@ -99,6 +99,7 @@ fn saxpyf_contiguous(
             while col < n_cols { 
                 let alpha = x[col]; 
                 if alpha == 0.0 { 
+                    col += 1; 
                     continue; 
                 }
 

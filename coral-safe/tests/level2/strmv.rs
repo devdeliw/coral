@@ -326,16 +326,41 @@ fn lower_unit_t() -> CoralResult {
     Ok(())
 }
 
+/// the last column of `a` is multiplied by zero
+#[test]
+fn zero_coefficient() -> CoralResult {
+    let n = 33;
 
+    let uplo = CoralTriangular::Upper;
+    let diag = CoralDiagonal::NonUnit;
+    let trans = CoralTranspose::NoTrans;
 
+    let mut xbuf = make_strided_vec(n, 1);
+    xbuf[n - 1] = 0.0;
+    let abuf = make_triangular_mat(uplo, diag, n, n);
 
+    let mut xbuf_coral = xbuf.clone();
+    let mut xbuf_cblas = xbuf.clone();
 
+    let aview = MatrixRef::new(&abuf, n, n, n, 0)?;
+    let xview = VectorMut::new(&mut xbuf_coral, n, 1, 0)?;
 
+    strmv(uplo, trans, diag, aview, xview);
 
+    unsafe {
+        cblas_strmv (
+            CBLAS_LAYOUT::CblasColMajor,
+            CBLAS_UPLO::CblasUpper,
+            CBLAS_TRANSPOSE::CblasNoTrans,
+            CBLAS_DIAG::CblasNonUnit,
+            n as i32,
+            abuf.as_ptr(),
+            n as i32,
+            xbuf_cblas.as_mut_ptr(),
+            1,
+        )
+    }
 
-
-
-
-
-
-
+    assert_close(&xbuf_coral, &xbuf_cblas, RTOL, ATOL);
+    Ok(())
+}
