@@ -104,8 +104,8 @@ pub fn ssyr (
     // fast path
     if incx == 1 { 
         match uplo { 
-            CoralTriangular::Upper => upper(alpha, lda, aslice, &xs[xoff..]), 
-            CoralTriangular::Lower => lower(alpha, lda, aslice, &xs[xoff..]), 
+            CoralTriangular::Upper => upper(alpha, lda, aslice, &xs[xoff..xoff + n]), 
+            CoralTriangular::Lower => lower(alpha, lda, aslice, &xs[xoff..xoff + n]), 
         }
 
         return; 

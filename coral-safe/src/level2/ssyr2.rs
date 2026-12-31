@@ -140,8 +140,8 @@ pub fn ssyr2 (
     // fast path 
     if incx == 1 && incy == 1 { 
         match uplo { 
-           CoralTriangular::Upper => upper(alpha, lda, xs, ys, aslice), 
-           CoralTriangular::Lower => lower(alpha, lda, xs, ys, aslice), 
+           CoralTriangular::Upper => upper(alpha, lda, &xs[..n], &ys[..n], aslice), 
+           CoralTriangular::Lower => lower(alpha, lda, &xs[..n], &ys[..n], aslice), 
         }
 
         return; 
