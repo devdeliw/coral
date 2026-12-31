@@ -146,7 +146,7 @@ fn upper (
     let yoff = y.offset();
     if alpha == 0.0 {
         for yval in y.as_slice_mut()[yoff..].iter_mut().step_by(incy).take(n) { 
-            *yval *= beta; 
+            *yval = if beta == 0.0 { 0.0 } else { *yval * beta }; 
         }
         return;
     }
@@ -216,7 +216,7 @@ fn lower (
     let yoff = y.offset();
     if alpha == 0.0 {
         for yval in y.as_slice_mut()[yoff..].iter_mut().step_by(incy).take(n) { 
-            *yval *= beta; 
+            *yval = if beta == 0.0 { 0.0 } else { *yval * beta }; 
         }
         return;
     }

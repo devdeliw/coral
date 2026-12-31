@@ -46,7 +46,9 @@ pub(crate) fn sgemv_t (
 
     // fast path 
     let lda = a.lda(); 
-    if lda == n_rows { 
+    if alpha == 0.0 { 
+        // a is not read, y is already scaled 
+    } else if lda == n_rows { 
         let xview = VectorRef::new(&xbuf, n_rows, 1, 0).expect("x vec view"); 
         let yview = VectorMut::new(&mut ybuf, n_cols, 1, 0).expect("y vec view"); 
         sdotf(a, xview, yview); 

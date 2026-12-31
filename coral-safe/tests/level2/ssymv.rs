@@ -193,7 +193,47 @@ fn lower_strided() -> CoralResult {
     Ok(())
 }
 
+/// y may be unset when beta is zero
+#[test]
+fn beta_zero() -> CoralResult {
+    let n = 40;
 
+    for (uplo, cblas_uplo) in [
+        (CoralTriangular::Upper, CBLAS_UPLO::CblasUpper),
+        (CoralTriangular::Lower, CBLAS_UPLO::CblasLower),
+    ] {
+        let xbuf = make_strided_vec(n, 1);
+        let abuf = make_triangular_mat(uplo, CoralDiagonal::NonUnit, n, n);
 
+        for alpha in [1.5, 0.0] {
+            let mut ysafe = vec![f32::NAN; n];
+            let mut yblas = vec![0.0; n];
 
+            let acoral = MatrixRef::new(&abuf, n, n, n, 0)?;
+            let xcoral = VectorRef::new(&xbuf, n, 1, 0)?;
+            let ycoral = VectorMut::new(&mut ysafe, n, 1, 0)?;
 
+            ssymv(uplo, alpha, 0.0, acoral, xcoral, ycoral);
+
+            unsafe {
+                cblas_ssymv (
+                    CBLAS_LAYOUT::CblasColMajor,
+                    cblas_uplo,
+                    n as i32,
+                    alpha,
+                    abuf.as_ptr(),
+                    n as i32,
+                    xbuf.as_ptr(),
+                    1,
+                    0.0,
+                    yblas.as_mut_ptr(),
+                    1,
+                );
+            }
+
+            assert_close(&ysafe, &yblas, RTOL, ATOL);
+        }
+    }
+
+    Ok(())
+}
