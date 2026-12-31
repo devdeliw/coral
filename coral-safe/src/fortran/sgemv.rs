@@ -34,8 +34,13 @@ pub unsafe fn sgemv_lp64(
     incy: i32,
 ) {
     unsafe {
-        let xview = ptr_to_vec_ref(n, x, incx);
-        let yview = ptr_to_vec_mut(m, y, incy);
+        let (n_x, n_y) = match op {
+            CoralTranspose::NoTrans => (n, m),
+            CoralTranspose::Trans   => (m, n),
+        };
+
+        let xview = ptr_to_vec_ref(n_x, x, incx);
+        let yview = ptr_to_vec_mut(n_y, y, incy);
         let aview = ptr_to_mat_ref(m, n, a, lda);
 
         sgemv(op, alpha, beta, aview, xview, yview);
@@ -74,8 +79,13 @@ pub unsafe fn sgemv_ilp64(
     incy: i64,
 ) {
     unsafe {
-        let xview = ptr_to_vec_ref(n, x, incx);
-        let yview = ptr_to_vec_mut(m, y, incy);
+        let (n_x, n_y) = match op {
+            CoralTranspose::NoTrans => (n, m),
+            CoralTranspose::Trans   => (m, n),
+        };
+
+        let xview = ptr_to_vec_ref(n_x, x, incx);
+        let yview = ptr_to_vec_mut(n_y, y, incy);
         let aview = ptr_to_mat_ref(m, n, a, lda);
 
         sgemv(op, alpha, beta, aview, xview, yview);
