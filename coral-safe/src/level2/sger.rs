@@ -71,13 +71,12 @@ fn sger_contiguous (
                         // full logical matrix  
                         let start = col0 * lda; 
                         let (_, right) = a.split_at_mut(start); 
-                        let (cols_block, _) = right.split_at_mut(lda * NR);
 
                         // 4 cols from A
-                        let (col0_full, rem) = cols_block.split_at_mut(lda); 
+                        // the last one may be shorter than lda 
+                        let (col0_full, rem) = right.split_at_mut(lda); 
                         let (col1_full, rem) = rem.split_at_mut(lda); 
-                        let (col2_full, rem) = rem.split_at_mut(lda); 
-                        let (col3_full, _)   = rem.split_at_mut(lda);
+                        let (col2_full, col3_full) = rem.split_at_mut(lda); 
 
                         // mr panels 
                         let col0_panel = &mut col0_full[row .. row + mr]; 
@@ -150,10 +149,7 @@ fn sger_contiguous (
                         let alpha_j = alpha * yj;
 
                         let start = colj * lda;
-                        let (_left, right) = a.split_at_mut(start);
-                        let (col_full, _rest) = right.split_at_mut(lda);
-
-                        let col_panel = &mut col_full[row .. row + mr];
+                        let col_panel = &mut a[start + row .. start + row + mr];
                         let (col_chunks, _) = col_panel.as_chunks_mut::<LANES>();
 
                         let alphav = Simd::<f32, LANES>::splat(alpha_j);
