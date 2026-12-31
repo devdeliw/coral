@@ -79,8 +79,13 @@ pub fn strmm (
     let lda = a.lda();
     let ldb = b.lda();
 
-    let a_data = &a.as_slice();
-    let b_data = &mut b.as_slice_mut();
+    if m == 0 || n == 0 {
+        return;
+    }
+
+    let boff = b.offset();
+    let a_data = &a.as_slice()[a.offset()..];
+    let b_data = &mut b.as_slice_mut()[boff..];
 
     match side { 
         CoralSide::Left => {

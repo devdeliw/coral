@@ -346,10 +346,16 @@ pub(crate) fn strlmv(
     debug_assert!(a.compare_m_n(), "n_cols must equal n_rows");
 
     let n    = a.n_rows();
+    if n == 0 {
+        return;
+    }
+
+    let aoff = a.offset();
+    let xoff = x.offset();
     let lda  = a.lda();
-    let abuf = a.as_slice();
+    let abuf = &a.as_slice()[aoff..];
     let incx = x.stride();
-    let xbuf = x.as_slice_mut();
+    let xbuf = &mut x.as_slice_mut()[xoff..];
 
     match transpose {
         CoralTranspose::NoTrans => notrans(n, unit_diag, abuf, lda, xbuf, incx),

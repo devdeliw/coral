@@ -246,22 +246,24 @@ pub fn sger(
     // slow path 
     let incx = x.stride();
     let incy = y.stride();
+    let xoff = x.offset();
+    let yoff = y.offset();
     let xs = x.as_slice();
     let ys = y.as_slice();
 
     for j in 0..n_cols {
-        let yj = ys[j * incy];
+        let yj = ys[yoff + j * incy];
         if yj == 0.0 {
             continue;
         }
 
         let alpha_j = alpha * yj;
 
-        let col_start = aoff + j * lda;
+        let col_start = j * lda;
         let col = &mut adata[col_start .. col_start + n_rows];
 
         // A[:, j] += alpha_j * x
-        let xview = VectorRef::new(xs, n_rows, incx, 0)
+        let xview = VectorRef::new(xs, n_rows, incx, xoff)
             .expect("x view failed");
         let acol = VectorMut::new(col, n_rows, 1, 0)
             .expect("A column view failed");

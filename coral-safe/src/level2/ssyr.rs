@@ -128,7 +128,7 @@ pub fn ssyr (
                         let xi    = xs[xi_idx];
 
                         // A[i, j] = A[i,j] + aj * x[i]
-                        aslice[aoff + a_idx] = xi.mul_add(aj, aslice[aoff + a_idx]);
+                        aslice[a_idx] = xi.mul_add(aj, aslice[a_idx]);
                         xi_idx += incx;
                     }
                 }

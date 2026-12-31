@@ -35,6 +35,8 @@ const LAYOUTS: &[Layout] = &[
     Layout { offset: 0, extra: 5, inc: 1, gap: 0 },
     Layout { offset: 0, extra: 0, inc: 1, gap: 2 },
     Layout { offset: 0, extra: 0, inc: 2, gap: 2 },
+    Layout { offset: 3, extra: 0, inc: 1, gap: 0 },
+    Layout { offset: 3, extra: 5, inc: 2, gap: 2 },
 ];
 
 const SIZES: &[(usize, usize)] = &[(1, 1), (5, 3), (8, 40), (35, 7), (40, 8), (67, 33), (130, 129)];

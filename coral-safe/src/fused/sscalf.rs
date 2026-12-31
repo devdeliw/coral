@@ -36,7 +36,8 @@ pub fn sscalf (
         return; 
     } 
 
-    let adata = a.as_slice_mut(); 
+    let aoff = a.offset(); 
+    let adata = &mut a.as_slice_mut()[aoff..]; 
     for j in 0..n { 
         let col = &mut adata[j * lda .. j * lda + m];
         let view = VectorMut::new(col, m, 1, 0)

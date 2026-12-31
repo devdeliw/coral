@@ -90,9 +90,16 @@ pub fn sgemm(
     let ldb = b.lda();
     let ldc = c.lda();
 
-    let a_data = a.as_slice();
-    let b_data = b.as_slice();
-    let c_data = c.as_slice_mut();
+    // quick return 
+    if m == 0 || n == 0 { 
+        return; 
+    }
+
+    // a and b have no elements when k is zero 
+    let a_data = a.as_slice().get(a.offset()..).unwrap_or(&[]);
+    let b_data = b.as_slice().get(b.offset()..).unwrap_or(&[]);
+    let coff = c.offset();
+    let c_data = &mut c.as_slice_mut()[coff..];
 
     match (a_t, b_t) {
         (false, false) => {
