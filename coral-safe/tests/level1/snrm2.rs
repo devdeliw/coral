@@ -85,3 +85,30 @@ fn n_zero() -> CoralResult {
     Ok(())
 }
 
+/// the squares of the elements overflow or underflow
+#[test]
+fn extreme_values() -> CoralResult {
+    for scale in [1e-40, 1e-30, 1e-21, 1e19, 1e30] {
+        for (n, incx) in [(1, 1), (40, 1), (40, 3)] {
+            let mut xbuf = make_strided_vec(n, incx);
+            xbuf.iter_mut().for_each(|x| *x *= scale);
+            let xvec = VectorRef::new(&xbuf, n, incx, 0)?;
+
+            let coral_val = snrm2(xvec);
+            let cblas_val = unsafe {
+                cblas_snrm2 (
+                    n as i32,
+                    xbuf.as_ptr(),
+                    incx as i32,
+                )
+            };
+
+            // the relative tolerance of an infinite value is infinite
+            assert!(coral_val.is_finite());
+            // no absolute tolerance, some of the norms are tiny
+            assert_close(&[coral_val / scale], &[cblas_val / scale], RTOL, 0.0);
+        }
+    }
+
+    Ok(())
+}
